@@ -41,9 +41,8 @@
 
   #rabbit { display: none; margin-top: 2em; text-align: center; }
   #rabbit.on { display: block; }
-  #rabbit .card { display: inline-block; padding: 12px 24px; border: 1px solid var(--fg); background: var(--bg); }
-  #rabbit pre { margin: 0 0 8px; font: inherit; line-height: 1.2; text-align: left; display: inline-block; }
-
+  #rabbit .card { font: inherit; letter-spacing: normal; text-transform: none; padding: 12px 24px; }
+  #rabbit .art { display: inline-block; white-space: pre; margin: 0 0 8px; line-height: 1.2; text-align: left; }
   button { font: .7em/1.15 monospace; letter-spacing: .04em; text-transform: uppercase; padding: 9px 12px; border: 1px solid var(--fg); background: var(--bg); color: var(--fg); cursor: pointer; }
   button:hover, button:focus-visible { background: var(--fg); color: var(--bg); }
   #controls { position: fixed; top: 8px; right: 10px; z-index: 5; display: flex; gap: 8px; }
@@ -51,6 +50,9 @@
   #start { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: var(--bg); cursor: pointer; }
   #start div { padding: 20px 40px; border: 1px solid var(--fg); text-align: center; }
   #start.off { display: none; }
+
+  #player { position: fixed; right: 10px; bottom: 55px; z-index: 6; line-height: 0; }
+  #player iframe { width: 280px; height: 200px; border: 1px solid var(--fg); background: #000; }
 
   #ticker { position: fixed; left: 0; bottom: 0; z-index: 4; width: 100%; height: 45px; display: flex; align-items: center; overflow: hidden; border-top: 1px solid var(--fg); background: var(--bg); font-size: .8em; white-space: nowrap; }
   #ticker span { display: inline-block; animation: ticker 20s linear infinite; }
@@ -74,14 +76,16 @@
   <main>
     <div id="screen" aria-live="polite"></div>
     <div id="rabbit">
-      <div class="card">
-<pre aria-hidden="true"> (\(\
+      <button id="bunny" class="card" type="button" title="Tocar o tema e reiniciar a cena">
+<span class="art" aria-hidden="true"> (\(\
  ( -.-)
- o_(")(")</pre>
+ o_(")(")</span>
         <br>follow the white rabbit
-      </div>
+      </button>
     </div>
   </main>
+
+  <div id="player"></div>
 
   <div id="ticker"><span></span></div>
 
@@ -241,6 +245,7 @@
   $('sound').addEventListener('click', e => {
     muted = !muted;
     e.target.textContent = 'Som: ' + (muted ? 'off' : 'on');
+    if (muted) $('player').replaceChildren(); // desliga a música também
   });
   $('theme').addEventListener('click', e => {
     const root = document.documentElement;
@@ -249,7 +254,23 @@
     e.target.textContent = 'Tema: ' + (crt ? 'CRT' : 'Terminal');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   });
-  $('replay').addEventListener('click', () => { initAudio(); play(); });
+  const replay = () => { initAudio(); play(); };
+  $('replay').addEventListener('click', replay);
+
+  // o coelho toca "(Can't You) Trip Like I Do" no player oficial do YouTube e reinicia a cena
+  $('bunny').addEventListener('click', () => {
+    muted = false;
+    $('sound').textContent = 'Som: on';
+    if (!$('player').firstChild) {
+      const frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/IKTJoHbKZO0?autoplay=1&playsinline=1';
+      frame.title = "The Crystal Method - (Can't You) Trip Like I Do";
+      frame.allow = 'autoplay; encrypted-media';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      $('player').append(frame);
+    }
+    replay();
+  });
 })();
 </script>
 </body>
