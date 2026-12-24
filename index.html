@@ -175,6 +175,8 @@
       if (id !== run) return;
       textNode.data = '';
       if (!line.speed) {
+        await wait(700); // silêncio antes das batidas
+        if (id !== run) return;
         textNode.data = line.text; // aparece de uma vez, com duas batidas na porta
         knock();
       } else {
@@ -192,10 +194,26 @@
     rabbit.classList.add('on');
   }
 
+  // batida em porta de madeira: ressonâncias graves que demoram a sumir, sem o estalo das teclas
   function knock() {
     if (!audio || muted) return;
     const t = audio.currentTime;
-    [0, 0.28].forEach(off => { burst(180, 4, t + off); burst(320, 2.5, t + off); });
+    const low = audio.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.value = 600;
+    low.connect(audio.destination);
+    [0, 0.32].forEach(off => {
+      [[95, 1, 0.28], [170, 0.6, 0.18], [260, 0.3, 0.1]].forEach(([freq, volume, decay]) => {
+        const osc = audio.createOscillator(), gain = audio.createGain(), when = t + off;
+        osc.frequency.setValueAtTime(freq * 1.3, when);
+        osc.frequency.exponentialRampToValueAtTime(freq, when + 0.03);
+        gain.gain.setValueAtTime(volume, when);
+        gain.gain.exponentialRampToValueAtTime(0.001, when + decay);
+        osc.connect(gain).connect(low);
+        osc.start(when);
+        osc.stop(when + decay);
+      });
+    });
   }
 
   /* ---------- chuva digital ---------- */
