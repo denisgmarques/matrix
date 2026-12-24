@@ -257,14 +257,14 @@
   const replay = () => { initAudio(); play(); };
   $('replay').addEventListener('click', replay);
 
-  // o coelho toca "(Can't You) Trip Like I Do" no player oficial do YouTube e reinicia a cena
+  // o coelho toca o tema escolhido no player oficial do YouTube e reinicia a cena
   $('bunny').addEventListener('click', () => {
     muted = false;
     $('sound').textContent = 'Som: on';
     if (!$('player').firstChild) {
       const frame = document.createElement('iframe');
-      frame.src = 'https://www.youtube-nocookie.com/embed/IKTJoHbKZO0?autoplay=1&playsinline=1';
-      frame.title = "The Crystal Method - (Can't You) Trip Like I Do";
+      frame.src = 'https://www.youtube-nocookie.com/embed/2Tl1mN9u28Y?autoplay=1&playsinline=1';
+      frame.title = "The Matrix Soundtrack - Crystal Method";
       frame.allow = 'autoplay; encrypted-media';
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       $('player').append(frame);
